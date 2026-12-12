@@ -348,7 +348,7 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border:0;border-radiu
 @media (min-width:760px){
   .hero{padding-bottom:26px}
   .hero-band{--bandH:224px}
-  .hero-bg{background-position:74% 44%}
+  .hero-bg{background-position:74% 58%}
   .hero-inner{max-width:780px}
   .hero-id{margin-top:-34px}
   .hero-name h1{font-size:54px}
