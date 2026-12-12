@@ -263,3 +263,9 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border:0;border-radiu
   .sheet-foot{padding-left:32px;padding-right:32px}
   .np-text h2{font-size:24px}
 }
+
+/* iOS 홈 화면(standalone) 상태 표시줄 아래로 툴바가 들어가지 않게 */
+@media (display-mode: standalone) {
+  .toolbar { padding-top: calc(10px + env(safe-area-inset-top)); }
+  body { padding-top: 0; }
+}
