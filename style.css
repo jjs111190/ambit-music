@@ -57,7 +57,7 @@ img{display:block}
 }
 .hero-sub{margin:8px 0 0;font-size:12.5px;color:var(--txt2);font-weight:500}
 .hero-sub b{color:var(--txt);font-weight:700}
-.hero-desc{margin:14px 0 0;font-size:13px;color:var(--txt2);max-width:34em}
+.hero-desc{margin:14px 0 0;font-size:13px;color:var(--txt2);max-width:34em;word-break:keep-all}
 .hero-actions{display:flex;gap:9px;margin-top:18px}
 .pill{display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 18px;
   border-radius:999px;font-size:14px;font-weight:700;transition:transform .15s ease,filter .15s ease}
@@ -125,7 +125,7 @@ img{display:block}
 .heart.on{color:var(--accent)}
 .heart:active{transform:scale(.86)}
 .heart.on svg path{fill:currentColor}
-.empty{max-width:720px;margin:24px auto 40px;padding:0 20px;color:var(--txt2);font-size:14px}
+.empty{max-width:720px;margin:24px auto 40px;padding:0 20px;color:var(--txt2);font-size:14px;word-break:keep-all}
 
 .foot{max-width:720px;margin:18px auto 8px;padding:0 20px 10px;color:var(--txt2);font-size:11.5px;
   line-height:1.6}
@@ -197,7 +197,8 @@ img{display:block}
 
 .lyr{display:flex;flex-direction:column;gap:16px;padding:16px 2px 40px}
 .lyr button{display:block;text-align:left;font-size:19px;font-weight:700;line-height:1.35;
-  color:var(--txt2);opacity:.38;transition:opacity .25s,color .25s,transform .25s;letter-spacing:-.02em}
+  color:var(--txt2);opacity:.38;transition:opacity .25s,color .25s,transform .25s;letter-spacing:-.02em;
+  word-break:keep-all}
 .lyr button.next{opacity:.62}
 .lyr button.on{color:var(--txt);opacity:1}
 .lyr button.on em{color:var(--accent);opacity:.95}
@@ -206,7 +207,7 @@ img{display:block}
 .lyr .none{font-size:14px;color:var(--txt2);line-height:1.7}
 
 .info-title{margin:14px 0 6px;font-size:20px;font-weight:800}
-.info-blurb{margin:0 0 18px;font-size:14px;color:var(--txt2);line-height:1.65}
+.info-blurb{margin:0 0 18px;font-size:14px;color:var(--txt2);line-height:1.65;word-break:keep-all}
 .info-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 10px;margin:0 0 18px}
 .info-grid dt{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--txt2);font-weight:600}
 .info-grid dd{margin:3px 0 0;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
@@ -262,10 +263,4 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border:0;border-radiu
   .sheet-body{padding:4px 32px}
   .sheet-foot{padding-left:32px;padding-right:32px}
   .np-text h2{font-size:24px}
-}
-
-/* iOS 홈 화면(standalone) 상태 표시줄 아래로 툴바가 들어가지 않게 */
-@media (display-mode: standalone) {
-  .toolbar { padding-top: calc(10px + env(safe-area-inset-top)); }
-  body { padding-top: 0; }
 }
