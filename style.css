@@ -8,8 +8,9 @@
   --toolbar:rgba(10,9,12,.90); --shadow:0 22px 54px rgba(0,0,0,.6);
   --hrd:0 3px 0 rgba(255,61,138,.26);  /* 지그재그 하드 섀도 */
   /* 히어로 */
-  --bandH:152px; --bandOpacity:1; --bandFilter:brightness(.60) saturate(1.20) contrast(1.06);
+  --bandH:172px; --bandOpacity:1; --bandFilter:brightness(.60) saturate(1.20) contrast(1.06);
   --topShadow:0 1px 2px rgba(0,0,0,.6);
+  --topScrim:linear-gradient(180deg,rgba(10,9,12,.72) 0%,rgba(10,9,12,.38) 55%,rgba(10,9,12,0) 100%);
   --mark:rgba(246,242,234,.22);
   --ring:#fff8f2; --tape:rgba(255,61,138,.42);
   --h1shadow:0 2px 22px rgba(0,0,0,.55);
@@ -27,8 +28,9 @@
     --ink:#fff8f2; --chip:rgba(255,253,247,.72); --chipLine:rgba(24,18,28,.13);
     --toolbar:rgba(246,238,224,.93); --shadow:0 16px 40px rgba(60,38,50,.16);
     --hrd:0 3px 0 rgba(22,16,24,.88);
-    --bandH:152px; --bandOpacity:1; --bandFilter:saturate(1.04) contrast(1.02);
+    --bandH:172px; --bandOpacity:1; --bandFilter:saturate(1.04) contrast(1.02);
     --topShadow:0 1px 0 rgba(255,255,255,.55);
+    --topScrim:linear-gradient(180deg,rgba(244,236,223,.88) 0%,rgba(244,236,223,.55) 55%,rgba(244,236,223,0) 100%);
     --mark:rgba(22,16,24,.22);
     --ring:#fffdf7; --tape:rgba(216,22,106,.30);
     --h1shadow:none;
@@ -78,6 +80,11 @@ img{display:block}
   position:relative;height:calc(var(--bandH) + env(safe-area-inset-top));overflow:hidden;
   box-shadow:0 1px 0 var(--line),0 10px 18px -12px rgba(0,0,0,.45);
 }
+/* 상단 라벨이 아트 위에서도 읽히게 하는 위쪽 스크림 */
+.hero-band::after{
+  content:"";position:absolute;left:0;right:0;top:0;height:74px;z-index:1;pointer-events:none;
+  background:var(--topScrim);
+}
 .hero-bg{
   position:absolute;inset:0;z-index:0;pointer-events:none;
   background-image:var(--bgart);
@@ -98,6 +105,7 @@ img{display:block}
 }
 .hero-inner{position:relative;z-index:3;max-width:720px;margin:0 auto;padding:0 20px}
 .hero-id{display:flex;align-items:center;gap:15px;margin-top:-46px}
+.hero-name{position:relative;top:20px}
 .avatar-wrap{position:relative;flex:0 0 auto;transform:rotate(-2.5deg)}
 .avatar{width:86px;height:86px;border-radius:50%;object-fit:cover;
   border:3px solid var(--ring);
@@ -117,9 +125,9 @@ img{display:block}
 }
 .hero-name h1 span{position:relative;display:inline-block;z-index:0}
 .hero-name h1 span::before{
-  content:"";position:absolute;left:-.07em;right:-.09em;bottom:.04em;height:.30em;z-index:-1;
-  background:var(--accent);opacity:.55;border-radius:2px 4px 3px 5px;
-  transform:skewX(-9deg) rotate(-.5deg);
+  content:"";position:absolute;left:-.05em;right:-.05em;bottom:.01em;height:.24em;z-index:-1;
+  background:var(--accent);opacity:.55;border-radius:2px 5px 3px 6px;
+  transform:skewX(-11deg) rotate(-.7deg);
 }
 .hero-sub{margin:8px 0 0;font-size:12.5px;color:var(--txt2);font-weight:500}
 .hero-sub b{color:var(--txt);font-weight:700}
@@ -158,10 +166,11 @@ img{display:block}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:0 0 auto;height:32px;padding:0 14px;border-radius:999px;font-size:13px;font-weight:600;
   color:var(--txt);background:var(--chip);border:1px solid var(--chipLine);white-space:nowrap;
+  display:inline-flex;align-items:center;justify-content:center;
   transition:background .18s,color .18s}
 .chip .cnt{opacity:.55;margin-left:5px;font-weight:500;font-size:11.5px}
 .chip.on{background:var(--accent);color:var(--ink);border-color:var(--accent)}
-.chip svg{margin-right:5px;vertical-align:-2px}
+.chip svg{margin-right:5px;vertical-align:0}
 .chip.on .cnt{opacity:.7}
 .chip.heart{display:inline-flex;align-items:center;gap:5px}
 
@@ -334,7 +343,7 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border:0;border-radiu
 @media (min-width:760px){
   .hero{padding-bottom:26px}
   .hero-band{--bandH:224px}
-  .hero-bg{background-position:72% 30%}
+  .hero-bg{background-position:74% 36%}
   .hero-inner{max-width:780px}
   .hero-id{margin-top:-56px}
   .hero-name h1{font-size:54px}
