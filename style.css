@@ -8,13 +8,12 @@
   --toolbar:rgba(10,9,12,.90); --shadow:0 22px 54px rgba(0,0,0,.6);
   --hrd:0 3px 0 rgba(255,61,138,.26);  /* 지그재그 하드 섀도 */
   /* 히어로 */
-  --heroArtOpacity:.52; --heroArtFilter:saturate(1.18) brightness(.52) contrast(1.10);
-  --heroSide:linear-gradient(90deg,rgba(10,9,12,.86) 0%,rgba(10,9,12,.60) 44%,rgba(10,9,12,0) 80%);
-  --heroDown:linear-gradient(180deg,rgba(10,9,12,.18) 0%,rgba(10,9,12,.55) 44%,rgba(10,9,12,.92) 86%,var(--bg) 100%);
-  --mark:rgba(246,242,234,.20);
+  --bandH:152px; --bandOpacity:1; --bandFilter:brightness(.60) saturate(1.20) contrast(1.06);
+  --topShadow:0 1px 2px rgba(0,0,0,.6);
+  --mark:rgba(246,242,234,.22);
   --ring:#fff8f2; --tape:rgba(255,61,138,.42);
   --h1shadow:0 2px 22px rgba(0,0,0,.55);
-  --ghost:.13; --ghostFilter:brightness(.55) saturate(2.2);
+  --ghost:.10; --ghostFilter:brightness(.55) saturate(2.2);
   --glow:rgba(255,61,138,.13);
   --paperDot:rgba(255,255,255,.035);
   --radius:14px;
@@ -28,13 +27,12 @@
     --ink:#fff8f2; --chip:rgba(255,253,247,.72); --chipLine:rgba(24,18,28,.13);
     --toolbar:rgba(246,238,224,.93); --shadow:0 16px 40px rgba(60,38,50,.16);
     --hrd:0 3px 0 rgba(22,16,24,.88);
-    --heroArtOpacity:.92; --heroArtFilter:saturate(1.03) contrast(1.02);
-    --heroSide:linear-gradient(90deg,rgba(249,243,232,.92) 0%,rgba(248,242,230,.66) 42%,rgba(248,242,230,0) 78%);
-    --heroDown:linear-gradient(180deg,rgba(248,242,231,.16) 0%,rgba(246,239,226,.50) 46%,rgba(243,235,218,.90) 86%,var(--bg) 100%);
-    --mark:rgba(22,16,24,.20);
+    --bandH:152px; --bandOpacity:1; --bandFilter:saturate(1.04) contrast(1.02);
+    --topShadow:0 1px 0 rgba(255,255,255,.55);
+    --mark:rgba(22,16,24,.22);
     --ring:#fffdf7; --tape:rgba(216,22,106,.30);
     --h1shadow:none;
-    --ghost:.15; --ghostFilter:brightness(1.06) saturate(1.1);
+    --ghost:.075; --ghostFilter:brightness(1.06) saturate(1.1);
     --glow:rgba(216,22,106,.10);
     --paperDot:rgba(22,16,24,.045);
   }
@@ -74,34 +72,38 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 a{color:inherit}
 img{display:block}
 
-/* ───────── Hero ───────── */
-.hero{position:relative;overflow:hidden;padding:calc(12px + env(safe-area-inset-top)) 0 20px;isolation:isolate}
+/* ───────── Hero · 포스터 밴드 + 프로필 ───────── */
+.hero{position:relative;background:var(--bg);padding:0 0 20px;isolation:isolate}
+.hero-band{
+  position:relative;height:calc(var(--bandH) + env(safe-area-inset-top));overflow:hidden;
+  box-shadow:0 1px 0 var(--line),0 10px 18px -12px rgba(0,0,0,.45);
+}
 .hero-bg{
-  position:absolute;inset:-12% -8% -8%;z-index:0;pointer-events:none;
+  position:absolute;inset:0;z-index:0;pointer-events:none;
   background-image:var(--bgart);
-  background-position:78% 24%;background-size:cover;background-repeat:no-repeat;
-  opacity:var(--heroArtOpacity);filter:var(--heroArtFilter);
+  background-position:74% 32%;background-size:cover;background-repeat:no-repeat;
+  opacity:var(--bandOpacity);filter:var(--bandFilter);
 }
-/* 가독성: 왼쪽(글자 자리) → 아래(페이지 배경)로 덮는 두 겹 스크림 */
-.hero::after{
-  content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
-  background:var(--heroSide),var(--heroDown);
+.hero-top{
+  position:absolute;left:50%;transform:translateX(-50%);top:calc(8px + env(safe-area-inset-top));
+  width:100%;max-width:720px;
+  padding:0 20px;z-index:2;display:flex;align-items:center;justify-content:space-between;
+  font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;
+  color:var(--txt2);text-shadow:var(--topShadow);
 }
+.hero-top .handle{letter-spacing:0;text-transform:none;font-weight:500;opacity:.9}
 .hero-marks{
-  position:absolute;right:14px;bottom:16px;width:86px;height:45px;z-index:2;
+  position:absolute;right:14px;bottom:10px;width:80px;height:42px;z-index:2;
   color:var(--mark);pointer-events:none;
 }
 .hero-inner{position:relative;z-index:3;max-width:720px;margin:0 auto;padding:0 20px}
-.hero-top{display:flex;align-items:center;justify-content:space-between;font-size:11px;
-  letter-spacing:.14em;text-transform:uppercase;color:var(--txt2);font-weight:600}
-.hero-top .handle{letter-spacing:0;text-transform:none;font-weight:500;opacity:.85}
-.hero-id{display:flex;align-items:center;gap:15px;margin-top:16px}
+.hero-id{display:flex;align-items:center;gap:15px;margin-top:-46px}
 .avatar-wrap{position:relative;flex:0 0 auto;transform:rotate(-2.5deg)}
 .avatar{width:86px;height:86px;border-radius:50%;object-fit:cover;
   border:3px solid var(--ring);
   box-shadow:0 0 0 2px var(--accent), 0 12px 26px rgba(0,0,0,.35)}
 @media (prefers-color-scheme: light){.avatar{box-shadow:0 0 0 2px var(--accent), 0 10px 22px rgba(60,38,50,.22)}}
-/* 아바타 위에 붙인 마스킹 테이프 */
+/* 아바타에 붙인 마스킹 테이프 */
 .avatar-tape{
   position:absolute;left:-14px;top:8px;width:44px;height:15px;
   background:var(--tape);border-radius:1px;
@@ -331,12 +333,15 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border:0;border-radiu
 /* ───────── Wide ───────── */
 @media (min-width:760px){
   .hero{padding-bottom:26px}
-  .hero-bg{background-position:82% 22%;inset:-16% -6% -10%}
+  .hero-band{--bandH:224px}
+  .hero-bg{background-position:72% 30%}
+  .hero-inner{max-width:780px}
+  .hero-id{margin-top:-56px}
   .hero-name h1{font-size:54px}
-  .avatar{width:100px;height:100px}
+  .avatar{width:104px;height:104px}
   .avatar-tape{width:52px;height:17px;left:-16px;top:10px}
-  .hero-marks{width:118px;height:62px;right:26px;bottom:22px}
-  .hero-inner,.toolbar .search,.chips,.list,.foot,.mini-main{max-width:780px}
+  .hero-marks{width:112px;height:58px;right:26px;bottom:14px}
+  .toolbar .search,.chips,.list,.foot,.mini-main{max-width:780px}
   .row .art{width:56px;height:56px}
   .row{padding:9px 20px}
   .row .t{font-size:16px}
