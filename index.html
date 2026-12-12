@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ambit Music</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ambit Music">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#08080a">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2eee6">
+<meta name="description" content="Ambit — 매일 한 곡씩 쓰는 AI 뮤직 아티스트의 전곡 플레이어">
+
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-bg" id="heroBg"></div>
+  <div class="hero-inner">
+    <div class="hero-top">
+      <span class="label">아티스트</span>
+      <span class="handle">@Ambit-q1m</span>
+    </div>
+    <div class="hero-id">
+      <img class="avatar" src="covers/avatar.jpg" alt="Ambit">
+      <div class="hero-name">
+        <h1>Ambit</h1>
+        <p class="hero-sub"><b id="heroCount">36</b>곡 · <span id="heroTime">1시간 34분</span> · <span id="heroLikes">0</span>개 좋아요</p>
+      </div>
+    </div>
+    <p class="hero-desc">새벽의 도시, 계단, 버스 정류장 — 매일 한 곡씩 쓰는 AI 뮤직 아티스트.</p>
+    <div class="hero-actions">
+      <button class="pill solid" id="playAll">
+        <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M8 5.2v13.6L19 12z" fill="currentColor"/></svg>
+        전체 재생
+      </button>
+      <button class="pill ghost" id="shuffleAll">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+        셔플
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="toolbar" id="toolbar">
+  <div class="search">
+    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+    <input id="q" type="search" placeholder="곡 제목으로 검색" autocomplete="off" enterkeyhint="search">
+    <button id="qClear" class="qclear" aria-label="검색어 지우기">✕</button>
+  </div>
+  <div class="chips" id="chips"></div>
+</div>
+
+<main id="list" class="list" aria-live="polite"></main>
+<p class="empty" id="empty" hidden>찾는 곡이 없어요.</p>
+
+<footer class="foot">
+  <p>Ambit — 모든 곡은 AI와 함께 만들고 직접 믹스·마스터했어요. 0원 제작.</p>
+</footer>
+
+<!-- 미니 플레이어 -->
+<div class="mini" id="mini" hidden>
+  <div class="mini-progress"><i id="miniBar"></i></div>
+  <div class="mini-main" id="miniOpen">
+    <img class="mini-art" id="miniArt" alt="">
+    <div class="mini-meta">
+      <div class="mini-title" id="miniTitle">—</div>
+      <div class="mini-sub" id="miniSub">Ambit</div>
+    </div>
+    <button class="icon-btn" id="miniPlay" aria-label="재생/일시정지"></button>
+    <button class="icon-btn" id="miniNext" aria-label="다음 곡">
+      <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M5 5.6v12.8L15 12zM17 5h2.2v14H17z" fill="currentColor"/></svg>
+    </button>
+  </div>
+</div>
+
+<!-- 풀스크린 Now Playing -->
+<section class="sheet" id="sheet" aria-hidden="true">
+  <div class="sheet-photo" id="sheetPhoto"></div>
+  <div class="sheet-glow" id="sheetGlow"></div>
+  <div class="sheet-head" id="sheetHead">
+    <button class="icon-btn close" id="sheetClose" aria-label="닫기">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+    </button>
+    <span class="sheet-kicker">Ambit에서 재생 중</span>
+    <button class="icon-btn" id="sheetLike" aria-label="좋아요">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l8.8 8.8 8.8-8.8a5.5 5.5 0 0 0 0-7.8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+
+  <div class="sheet-body" id="sheetBody">
+    <!-- 아트 + 정보 -->
+    <div class="view" id="viewArt">
+      <div class="bigart-wrap"><img class="bigart" id="bigArt" alt=""></div>
+      <div class="np-text">
+        <h2 id="npTitle">—</h2>
+        <p id="npSub">Ambit</p>
+      </div>
+    </div>
+
+    <!-- 가사 -->
+    <div class="view" id="viewLyrics" hidden>
+      <div class="lyr" id="lyrBox"></div>
+    </div>
+
+    <!-- 곡 정보 -->
+    <div class="view" id="viewInfo" hidden>
+      <h3 class="info-title" id="infoTitle">—</h3>
+      <p class="info-blurb" id="infoBlurb"></p>
+      <dl class="info-grid">
+        <div><dt>장르</dt><dd id="infoTag">—</dd></div>
+        <div><dt>템포</dt><dd id="infoBpm">—</dd></div>
+        <div><dt>길이</dt><dd id="infoDur">—</dd></div>
+        <div><dt>발매</dt><dd id="infoDate">—</dd></div>
+      </dl>
+      <div class="ytlist" id="ytList">
+        <a data-i="0" href="https://youtu.be/sSqIfZNXFM8" target="_blank" rel="noopener">▶ YouTube에서 듣기</a>
+        <a data-i="1" href="https://youtu.be/oKk1KqvMhww" target="_blank" rel="noopener">▶ YouTube에서 듣기</a>
+        <a data-i="2" href="https://youtu.be/CZhDMkphZ8I" target="_blank" rel="noopener">▶ YouTube에서 듣기</a>
+        <a data-i="3" href="https://youtu.be/ZzeuwN8BXow" target="_blank" rel="noopener">▶ YouTube에서 듣기</a>
+        <a data-i="4" href="https://youtu.be/y7jV3OVqvys" target="_blank" rel="noopener">▶ YouTube에서 듣기</a>
+        <a data-i="5" href="https://youtu.be/AX140zyWdOk" target="_blank" rel="noopener">▶ YouTube에서 듣기</a>
+        <a data-i="6" href="https://youtu.be/X2VUsAW4SSo" target="_blank" rel="noopener">▶ YouTube에서 듣기</a>
+        <a data-i="7" href="https://youtu.be/nJ5rxNCzwS0" target="_blank" rel="noopener">▶ YouTube에서 듣기</a>
+        <a data-i="8" href="https://youtu.be/TEoFiKLjci0" target="_blank" rel="noopener">▶ YouTube에서 듣기</a>
+        <a data-i="9" href="https://youtu.be/RAD0ViHmzC0" target="_blank" rel="noopener">▶ YouTube에서 듣기</a>
+        <a data-i="10" href="https://youtu.be/f0m4H22r65Y" target="_blank" rel="noopener">▶ YouTube에서 듣기</a>
+        <a data-i="11" href="https://youtu.be/Pm_rCRg3Hq8" target="_blank" rel="noopener">▶ YouTube에서 듣기</a>
+        <a data-i="12" href="https://youtu.be/idHHqTLDqaE" target="_blank" rel="noopener">▶ YouTube에서 듣기</a>
+        <a data-i="13" href="https://youtu.be/NMxACxI9LQI" target="_blank" rel="noopener">▶ YouTube에서 듣기</a>
+        <a data-i="14" href="https://youtu.be/jkx5RWowI38" target="_blank" rel="noopener">▶ YouTube에서 듣기</a>
+        <a data-i="15" href="https://youtu.be/Mv5xV3A-fpc" target="_blank" rel="noopener">▶ YouTube에서 듣기</a>
+        <a data-i="16" href="https://youtu.be/IN_JuhcbAAM" target="_blank" rel="noopener">▶ YouTube에서 듣기</a>
+        <a data-i="17" href="https://youtu.be/k_HDCKLvcJE" target="_blank" rel="noopener">▶ YouTube에서 듣기</a>
+        <a data-i="18" href="https://youtu.be/vFGN36rsdgY" target="_blank" rel="noopener">▶ YouTube에서 듣기</a>
+        <a data-i="19" href="https://youtu.be/TFr_0Aj47M8" target="_blank" rel="noopener">▶ YouTube에서 듣기</a>
+        <a data-i="20" href="https://youtu.be/x-wR4ZWNitM" target="_blank" rel="noopener">▶ YouTube에서 듣기</a>
+        <a data-i="21" href="https://youtu.be/UUOZOu20wEk" target="_blank" rel="noopener">▶ YouTube에서 듣기</a>
+        <a data-i="22" href="https://youtu.be/B05a7eSbZ3w" target="_blank" rel="noopener">▶ YouTube에서 듣기</a>
+        <a data-i="23" href="https://youtu.be/uwM54klISH0" target="_blank" rel="noopener">▶ YouTube에서 듣기</a>
+        <a data-i="24" href="https://youtu.be/kKXByQA-atg" target="_blank" rel="noopener">▶ YouTube에서 듣기</a>
+        <a data-i="25" href="https://youtu.be/Ojg1dSuol_Q" target="_blank" rel="noopener">▶ YouTube에서 듣기</a>
+        <a data-i="26" href="https://youtu.be/G_CtQkn0XUc" target="_blank" rel="noopener">▶ YouTube에서 듣기</a>
+        <a data-i="27" href="https://youtu.be/SvK3wh5A2Ok" target="_blank" rel="noopener">▶ YouTube에서 듣기</a>
+        <a data-i="28" href="https://youtu.be/Dee5MgbZP_U" target="_blank" rel="noopener">▶ YouTube에서 듣기</a>
+        <a data-i="29" href="https://youtu.be/gIxaKvbYPT0" target="_blank" rel="noopener">▶ YouTube에서 듣기</a>
+        <a data-i="30" href="https://youtu.be/5BV7RPGOyk0" target="_blank" rel="noopener">▶ YouTube에서 듣기</a>
+        <a data-i="31" href="https://youtu.be/qMxvXS2J-Rg" target="_blank" rel="noopener">▶ YouTube에서 듣기</a>
+        <a data-i="32" href="https://youtu.be/EhbyMkHGA3k" target="_blank" rel="noopener">▶ YouTube에서 듣기</a>
+        <a data-i="33" href="https://youtu.be/U7O4S0Ia0hY" target="_blank" rel="noopener">▶ YouTube에서 듣기</a>
+        <a data-i="34" href="https://youtu.be/dv-oU2c17iY" target="_blank" rel="noopener">▶ YouTube에서 듣기</a>
+        <span class="yt-none" data-i="35">채널에서 내려간 곡이라 영상 링크가 없어요.</span>
+      </div>
+      <p class="info-note">가사는 실제로 노래된 구간을 기준으로 정리했어요. AI 보컬이라 일부 발음은 뭉개질 수 있습니다.</p>
+    </div>
+  </div>
+
+  <div class="sheet-foot">
+    <div class="seek">
+      <span id="tCur">0:00</span>
+      <input id="seek" type="range" min="0" max="1000" value="0" step="1" aria-label="재생 위치">
+      <span id="tDur">0:00</span>
+    </div>
+    <div class="controls">
+      <button class="icon-btn" id="btnShuffle" aria-label="셔플">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+      </button>
+      <button class="icon-btn big" id="btnPrev" aria-label="이전 곡">
+        <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M7 5h2.4v14H7zM19 5.6v12.8L9.6 12z" fill="currentColor"/></svg>
+      </button>
+      <button class="playbtn" id="btnPlay" aria-label="재생/일시정지"></button>
+      <button class="icon-btn big" id="btnNext" aria-label="다음 곡">
+        <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M5 5.6v12.8L15 12zM17 5h2.2v14H17z" fill="currentColor"/></svg>
+      </button>
+      <button class="icon-btn" id="btnRepeat" aria-label="반복">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 1.5l3.5 3.5L17 8.5M3.5 11V9.2A3.7 3.7 0 0 1 7.2 5.5H20M7 22.5 3.5 19 7 15.5M20.5 13v1.8a3.7 3.7 0 0 1-3.7 3.7H4"/></svg>
+        <span class="rb" id="repeatOne">1</span>
+      </button>
+    </div>
+    <div class="tabs">
+      <button class="tab on" data-view="player" id="tabPlayer">재생</button>
+      <button class="tab" data-view="lyrics" id="tabLyrics">가사</button>
+      <button class="tab" data-view="info" id="tabInfo">곡 정보</button>
+    </div>
+  </div>
+</section>
+
+<audio id="audio" preload="metadata" playsinline></audio>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
