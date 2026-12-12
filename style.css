@@ -130,8 +130,8 @@ img{display:block}
 }
 .hero-name h1 span{position:relative;display:inline-block;z-index:0}
 .hero-name h1 span::before{
-  content:"";position:absolute;left:-.05em;right:-.05em;bottom:.01em;height:.24em;z-index:-1;
-  background:var(--accent);opacity:.55;border-radius:2px 5px 3px 6px;
+  content:"";position:absolute;left:-.06em;right:-.06em;bottom:.09em;height:.30em;z-index:-1;
+  background:var(--accent);opacity:.48;border-radius:2px 5px 3px 6px;
   transform:skewX(-11deg) rotate(-.7deg);
 }
 .hero-sub{margin:12px 0 0;font-size:12.5px;color:var(--txt2);font-weight:500}
