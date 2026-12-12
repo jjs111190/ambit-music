@@ -8,7 +8,7 @@
   --toolbar:rgba(10,9,12,.90); --shadow:0 22px 54px rgba(0,0,0,.6);
   --hrd:0 3px 0 rgba(255,61,138,.26);  /* 지그재그 하드 섀도 */
   /* 히어로 */
-  --bandH:172px; --bandOpacity:1; --bandFilter:brightness(.46) saturate(.95) contrast(1.14);
+  --bandH:172px; --bandOpacity:1; --bandFilter:brightness(.44) saturate(.55) contrast(1.12);
   --topShadow:0 1px 2px rgba(0,0,0,.6);
   --topScrim:linear-gradient(180deg,rgba(10,9,12,.72) 0%,rgba(10,9,12,.38) 55%,rgba(10,9,12,0) 100%);
   --chipOnBand:rgba(10,9,12,.52);
