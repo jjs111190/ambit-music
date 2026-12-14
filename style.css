@@ -443,14 +443,15 @@ input[type=range]::-moz-range-thumb{width:11px;height:11px;border:0;border-radiu
   .row{padding-right:20px}
   .row .art{width:52px;height:52px}
   .row .t{font-size:15.5px}
-  .mini{left:252px;right:0;bottom:16px;width:min(720px,calc(100vw - 300px));margin:0 auto}
+  .mini{left:280px;right:auto;bottom:16px;width:min(720px,calc(100vw - 340px));margin:0}
   .mini-in{padding:9px 12px 9px 9px}
   .mini-art{width:46px;height:46px}
   .sheet-body{padding:0 34px}
   .sheet-foot{padding-left:34px;padding-right:34px}
   .np-text h2{font-size:26px}
   .lyr button{font-size:25px}
-  #viewArt{flex-direction:row;align-items:center;gap:40px;justify-content:center}
+  #viewArt{flex-direction:row;align-items:center;gap:44px;justify-content:center;max-width:1100px;margin:0 auto;width:100%}
+  .lp-stage{margin:0}
   .np-text{margin:0;flex-direction:column;align-items:flex-start;max-width:340px}
   .np-actions{margin-top:14px}
   .sheet-foot{max-width:820px;margin:0 auto;width:100%}
