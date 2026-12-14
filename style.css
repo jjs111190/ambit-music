@@ -22,6 +22,7 @@
   --art-shadow:0 22px 44px -16px rgba(0,0,0,.9);
   --nav-h:52px;
   --artw:min(66vw,300px);
+  --col:720px;
 }
 :root[data-theme="light"]{
   color-scheme:light;
@@ -116,7 +117,7 @@ svg{display:block}
   -webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);
   border-bottom:1px solid transparent;
 }
-.topbar-in{display:flex;align-items:center;gap:10px;height:var(--nav-h);max-width:860px;margin:0 auto;
+.topbar-in{display:flex;align-items:center;gap:10px;height:var(--nav-h);max-width:var(--col);margin:0 auto;
   padding:0 16px 0 20px}
 .tb-title{flex:1;font-size:15px;font-weight:600;letter-spacing:-.01em;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -133,7 +134,7 @@ svg{display:block}
 }
 
 /* ───────── 아티스트 히어로 ───────── */
-.hero{max-width:860px;margin:0 auto;padding:18px 20px 2px}
+.hero{max-width:var(--col);margin:0 auto;padding:18px 20px 2px}
 .hero-in{display:flex;align-items:flex-end;gap:16px}
 .hero-art{flex:0 0 auto}
 .hero-art img{width:124px;height:124px;border-radius:12px;object-fit:cover;background:var(--bg-2);
@@ -165,7 +166,7 @@ svg{display:block}
   background:var(--blurbar);
   -webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);
 }
-.toolbar-in{max-width:860px;margin:0 auto;padding:6px 0 2px}
+.toolbar-in{max-width:var(--col);margin:0 auto;padding:6px 0 2px}
 .search{position:relative;display:flex;align-items:center;padding:0 20px 6px}
 .search .mag{position:absolute;left:32px;color:var(--txt-3);pointer-events:none;width:16px;height:16px}
 .search input{
@@ -191,12 +192,12 @@ svg{display:block}
 .chip.on .cnt{opacity:.75}
 
 /* ───────── 곡 목록 ───────── */
-.list{max-width:860px;margin:0 auto;padding:0 0 6px}
+.list{max-width:var(--col);margin:0 auto;padding:0 0 6px}
 .list-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;
-  padding:16px 20px 6px}
+  max-width:var(--col);margin:0 auto;padding:16px 20px 6px}
 .list-head h2{margin:0;font-size:20px;font-weight:800;letter-spacing:-.03em}
 .list-head .n{font-size:12px;color:var(--txt-3);font-variant-numeric:tabular-nums}
-.row{display:flex;align-items:center;gap:12px;padding:7px 12px 7px 20px;position:relative;
+.row{display:flex;align-items:center;gap:11px;padding:7px 8px 7px 20px;position:relative;
   cursor:pointer;transition:background .14s ease}
 .row + .row{border-top:1px solid var(--hair-soft)}
 .row:active{background:var(--card)}
@@ -210,10 +211,10 @@ svg{display:block}
   overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
 .row .s .dot{opacity:.4;margin:0 5px}
 .acts{display:flex;align-items:center;gap:2px;flex:0 0 auto}
-.heart,.yt{width:34px;height:34px;display:grid;place-items:center;border-radius:50%;
+.heart,.yt{width:30px;height:30px;display:grid;place-items:center;border-radius:50%;
   color:var(--txt-3);transition:color .18s,transform .14s,background .18s}
-.heart svg{width:19px;height:19px}
-.yt svg{width:19px;height:19px}
+.heart svg{width:18px;height:18px}
+.yt svg{width:18px;height:18px}
 .heart.on{color:var(--accent)}
 .heart.on svg path{fill:currentColor}
 .heart:active,.yt:active{transform:scale(.86)}
@@ -229,11 +230,11 @@ svg{display:block}
 .eq i:nth-child(2){animation-delay:-.28s}
 .eq i:nth-child(3){animation-delay:-.52s}
 @keyframes eq{from{height:3px}to{height:14px}}
-.empty{max-width:860px;margin:26px auto 40px;padding:0 20px;color:var(--txt-2);font-size:14px;
+.empty{max-width:var(--col);margin:26px auto 40px;padding:0 20px;color:var(--txt-2);font-size:14px;
   word-break:keep-all;line-height:1.6}
 .empty b{color:var(--txt);font-weight:600}
 
-.foot{max-width:860px;margin:14px auto 4px;padding:14px 20px 12px;color:var(--txt-3);font-size:11.5px;
+.foot{max-width:var(--col);margin:14px auto 4px;padding:14px 20px 12px;color:var(--txt-3);font-size:11.5px;
   line-height:1.65;border-top:1px solid var(--hair-soft)}
 .foot .foot-face{width:14px;height:14px;display:inline-block;vertical-align:-2px;margin-right:6px;
   color:var(--accent)}
@@ -298,7 +299,8 @@ svg{display:block}
 .sh-btn.on svg path{fill:currentColor}
 .sh-btn.on{color:var(--accent)}
 .sheet-body{position:relative;z-index:3;flex:1;overflow-y:auto;overflow-x:hidden;padding:0 22px;
-  -webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+  -webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:none}
+.sheet-body::-webkit-scrollbar{display:none}
 .view{animation:fade .3s ease}
 @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 
@@ -307,7 +309,7 @@ svg{display:block}
 .lp-stage{position:relative;width:var(--artw);height:var(--artw);margin:0 auto}
 .lp-out{
   position:absolute;left:50%;top:50%;width:var(--artw);height:var(--artw);
-  transform:translate(-50%,-50%) translateX(24%);
+  transform:translate(-50%,-50%) translateX(30%);
   z-index:1;pointer-events:none;
 }
 .lp-disc{
@@ -355,7 +357,7 @@ svg{display:block}
 .np-actions svg{width:20px;height:20px}
 
 /* 가사 */
-.lyr{display:flex;flex-direction:column;gap:18px;padding:6px 2px 56px}
+.lyr{display:flex;flex-direction:column;gap:18px;padding:22px 2px 56px}
 .lyr button{display:block;text-align:left;font-size:22px;line-height:1.34;font-weight:700;
   letter-spacing:-.025em;color:#fff;opacity:.34;word-break:keep-all;
   transition:opacity .32s ease,color .32s ease,transform .32s ease;transform-origin:left center}
@@ -424,23 +426,23 @@ input[type=range]::-moz-range-thumb{width:11px;height:11px;border:0;border-radiu
 
 /* ───────── 넓은 화면 ───────── */
 @media (min-width:760px){
-  :root{--artw:min(36vh,320px);--nav-h:56px}
+  :root{--artw:min(36vh,320px);--nav-h:56px;--col:1000px}
   body{padding-left:252px}
   .rail{display:flex;flex-direction:column;position:fixed;left:0;top:0;bottom:0;width:252px;
     padding:calc(20px + env(safe-area-inset-top)) 12px 14px;z-index:50;
     background:var(--bg-2);border-right:1px solid var(--hair-soft)}
-  .topbar-in,.hero,.toolbar-in,.list,.foot,.empty{max-width:900px}
   .hero{padding:24px 28px 4px}
   .hero-art img{width:172px;height:172px;border-radius:14px}
   .hero-title{font-size:38px}
   .hero-sub{font-size:13.5px}
   .hero-desc{font-size:13.5px}
   .hero-actions{grid-template-columns:220px 220px;margin-top:20px}
+  .topbar-in,.hero,.toolbar-in,.list,.list-head,.foot,.empty{margin-left:0;margin-right:auto}
   .search,.chips,.list-head,.row{padding-left:28px}
   .row{padding-right:20px}
   .row .art{width:52px;height:52px}
   .row .t{font-size:15.5px}
-  .mini{left:262px;right:18px;bottom:16px}
+  .mini{left:252px;right:0;bottom:16px;width:min(720px,calc(100vw - 300px));margin:0 auto}
   .mini-in{padding:9px 12px 9px 9px}
   .mini-art{width:46px;height:46px}
   .sheet-body{padding:0 34px}
