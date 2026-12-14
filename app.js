@@ -1,4 +1,4 @@
-/* Ambit Music — player */
+/* Ambit Music — Apple Music 스타일 플레이어 */
 (function () {
   "use strict";
   var TRACKS = window.AMBIT_TRACKS || [];
@@ -12,24 +12,46 @@
     { k: "ballad", label: "발라드·어쿠스틱" },
     { k: "holiday", label: "홀리데이" }
   ];
-  var GLOW = {
-    hiphop: "rgba(255,61,138,.30)", rnb: "rgba(150,110,255,.28)", city: "rgba(0,196,255,.24)",
-    rock: "rgba(255,120,40,.26)", ballad: "rgba(110,200,170,.22)", holiday: "rgba(255,80,90,.30)"
-  };
-  var ICON_PLAY = '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M8 5.2v13.6L19 12z" fill="currentColor"/></svg>';
-  var ICON_PAUSE = '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect x="6.4" y="5" width="4.1" height="14" rx="1.2" fill="currentColor"/><rect x="13.5" y="5" width="4.1" height="14" rx="1.2" fill="currentColor"/></svg>';
-  var ICON_PLAY_S = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M8 5.2v13.6L19 12z" fill="currentColor"/></svg>';
-  var ICON_PAUSE_S = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="6.4" y="5" width="4.1" height="14" rx="1.2" fill="currentColor"/><rect x="13.5" y="5" width="4.1" height="14" rx="1.2" fill="currentColor"/></svg>';
+  var ICON_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4.6v14.8L19 12z" fill="currentColor"/></svg>';
+  var ICON_PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.4" y="5" width="4" height="14" rx="1.1" fill="currentColor"/><rect x="13.6" y="5" width="4" height="14" rx="1.1" fill="currentColor"/></svg>';
+  var ICON_PLAY_S = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6L19 12z" fill="currentColor"/></svg>';
+  var ICON_PAUSE_S = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.8" y="5" width="3.8" height="14" rx="1" fill="currentColor"/><rect x="13.4" y="5" width="3.8" height="14" rx="1" fill="currentColor"/></svg>';
   var HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l8.8 8.8 8.8-8.8a5.5 5.5 0 0 0 0-7.8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
 
   var $ = function (id) { return document.getElementById(id); };
-  var audio = $("audio"), sheet = $("sheet");
+  var audio = $("audio"), sheet = $("sheet"), listEl = $("list"), chipsEl = $("chips");
 
   var S = {
     idx: -1, playing: false, shuffle: false, repeat: 0,
     chip: "all", q: "", view: "player",
     queue: [], qi: 0, liked: {}, lyrIdx: -1, lyrUser: 0
   };
+  var rowEls = [];
+
+  /* ── 화면 모드 (시스템 / 라이트 / 다크) ── */
+  var THEME_KEY = "ambit_theme";
+  function isDarkNow() {
+    var t = document.documentElement.getAttribute("data-theme");
+    if (t === "dark") return true;
+    if (t === "light") return false;
+    return !(window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches);
+  }
+  function applyTheme(t) {
+    if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+    else document.documentElement.removeAttribute("data-theme");
+    var m = document.querySelector('meta[name="theme-color"]');
+    if (m) m.setAttribute("content", isDarkNow() ? "#000000" : "#ffffff");
+  }
+  try {
+    var savedTheme = localStorage.getItem(THEME_KEY);
+    if (savedTheme === "light" || savedTheme === "dark") applyTheme(savedTheme);
+    else applyTheme(null);
+  } catch (e) { applyTheme(null); }
+  $("themeToggle").addEventListener("click", function () {
+    var next = isDarkNow() ? "light" : "dark";
+    applyTheme(next);
+    try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+  });
 
   /* ── 좋아요 (곡마다 개별 키, 읽기만 하고 덮어쓰지 않음) ── */
   TRACKS.forEach(function (t) {
@@ -54,27 +76,44 @@
   var totalSec = TRACKS.reduce(function (a, t) { return a + t.dur; }, 0);
   $("heroCount").textContent = TRACKS.length;
   $("heroTime").textContent = fmtLong(totalSec);
+  var railAllEl = $("railAll");
+  if (railAllEl) railAllEl.textContent = TRACKS.length;
 
   function likeCount() { return TRACKS.filter(function (t) { return S.liked[t.id]; }).length; }
-  function syncHeroLikes() { $("heroLikes").textContent = likeCount(); }
+  function syncHeroLikes() {
+    $("heroLikes").textContent = likeCount();
+    var rl = $("railLikes");
+    if (rl) rl.textContent = likeCount();
+  }
   syncHeroLikes();
 
   /* ── 필터 칩 ── */
-  var chipsEl = $("chips");
   CHIPS.forEach(function (c) {
     var b = document.createElement("button");
     b.className = "chip" + (c.k === "all" ? " on" : "");
     b.dataset.k = c.k;
-    b.innerHTML = (c.heart ? '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l8.8 8.8 8.8-8.8a5.5 5.5 0 0 0 0-7.8z" fill="currentColor"/></svg>' : "") +
+    b.innerHTML = (c.heart ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l8.8 8.8 8.8-8.8a5.5 5.5 0 0 0 0-7.8z" fill="currentColor"/></svg>' : "") +
       esc(c.label) + '<span class="cnt"></span>';
-    b.addEventListener("click", function () {
-      S.chip = c.k;
-      [].forEach.call(chipsEl.children, function (x) { x.classList.toggle("on", x === b); });
-      renderList();
-      chipsEl.scrollTo({ left: Math.max(0, b.offsetLeft - 40), behavior: "smooth" });
-    });
+    b.addEventListener("click", function () { selectChip(c.k, true); });
     chipsEl.appendChild(b);
   });
+
+  function selectChip(k, scroll) {
+    S.chip = k;
+    [].forEach.call(chipsEl.children, function (x) { x.classList.toggle("on", x.dataset.k === k); });
+    [].forEach.call(document.querySelectorAll(".rail-item"), function (x) {
+      x.classList.toggle("on", x.dataset.k === k);
+    });
+    if (scroll) {
+      var on = chipsEl.querySelector('.chip[data-k="' + k + '"]');
+      if (on) chipsEl.scrollTo({ left: Math.max(0, on.offsetLeft - 40), behavior: "smooth" });
+    }
+    applyFilter();
+  }
+  [].forEach.call(document.querySelectorAll(".rail-item"), function (b) {
+    b.addEventListener("click", function () { selectChip(b.dataset.k, true); });
+  });
+
   function syncChipCounts() {
     [].forEach.call(chipsEl.children, function (b) {
       var k = b.dataset.k, n;
@@ -85,7 +124,7 @@
     });
   }
 
-  /* ── 목록 ── */
+  /* ── 목록 (한 번 만들고 보임/숨김으로 거른다) ── */
   function visible() {
     var q = S.q.trim().toLowerCase();
     return TRACKS.filter(function (t) {
@@ -99,30 +138,56 @@
     });
   }
 
-  var listEl = $("list");
-  function renderList() {
-    var items = visible(), html = "";
-    items.forEach(function (t) {
-      var i = TRACKS.indexOf(t);
+  function buildRows() {
+    var frag = document.createDocumentFragment();
+    var pool = {};
+    [].forEach.call($("ytPool").querySelectorAll("a[data-i]"), function (a) {
+      pool[a.dataset.i] = a;
+    });
+    TRACKS.forEach(function (t, i) {
+      var row = document.createElement("div");
+      row.className = "row";
+      row.dataset.i = String(i);
+      row.setAttribute("role", "button");
+      row.tabIndex = 0;
       var sub = (t.en && t.en !== t.title ? esc(t.en) + '<span class="dot">·</span>' : "") +
         esc(t.tag) + '<span class="dot">·</span>' + fmt(t.dur);
-      html += '<div class="row' + (i === S.idx ? " playing" : "") + '" data-i="' + i + '" role="button" tabindex="0">' +
+      row.innerHTML =
         '<img class="art" src="' + t.cover + '" alt="" loading="lazy">' +
-        '<div class="meta"><div class="t">' + esc(t.title) + '</div><div class="s">' + sub + '</div></div>' +
-        '<div class="eq"><i></i><i></i><i></i></div>' +
-        '<button class="heart' + (S.liked[t.id] ? " on" : "") + '" data-like="' + t.id + '" aria-label="좋아요">' + HEART + '</button>' +
-        '</div>';
+        '<div class="meta"><span class="t">' + esc(t.title) + '</span><span class="s">' + sub + '</span></div>' +
+        '<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>' +
+        '<div class="acts"><button class="heart' + (S.liked[t.id] ? " on" : "") +
+        '" data-like="' + t.id + '" aria-label="좋아요">' + HEART + '</button></div>';
+      var a = pool[String(i)];
+      if (a) {
+        a.classList.add("yt");
+        row.querySelector(".acts").appendChild(a);
+      }
+      rowEls[i] = row;
+      frag.appendChild(row);
     });
-    listEl.innerHTML = html;
+    listEl.appendChild(frag);
+  }
+
+  function applyFilter() {
+    var items = visible(), show = {};
+    items.forEach(function (t) { show[TRACKS.indexOf(t)] = 1; });
+    for (var i = 0; i < rowEls.length; i++) {
+      if (rowEls[i]) rowEls[i].hidden = !show[i];
+    }
     var emp = $("empty");
     emp.hidden = items.length > 0;
-    emp.textContent = S.chip === "like" && !S.q
-      ? "아직 좋아요한 곡이 없어요. 곡 오른쪽 하트를 눌러 모아 보세요."
-      : "찾는 곡이 없어요.";
+    if (!items.length) {
+      emp.innerHTML = (S.chip === "like" && !S.q)
+        ? '아직 좋아요한 곡이 없어요.<br>곡 오른쪽 <b>하트</b>를 눌러 모아 보세요.'
+        : '찾는 곡이 없어요.';
+    }
+    $("listCount").textContent = items.length + "곡";
     syncChipCounts();
   }
 
   listEl.addEventListener("click", function (e) {
+    if (e.target.closest("a")) return;
     var h = e.target.closest(".heart");
     if (h) { e.stopPropagation(); toggleLike(h.dataset.like); return; }
     var r = e.target.closest(".row");
@@ -132,6 +197,13 @@
     if (S.shuffle) S.queue = shuffle(S.queue);
     S.qi = Math.max(0, S.queue.indexOf(i));
     setTrack(i, true);
+  });
+  listEl.addEventListener("keydown", function (e) {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    var r = e.target.closest(".row");
+    if (!r) return;
+    e.preventDefault();
+    r.click();
   });
 
   /* ── 재생 ── */
@@ -192,7 +264,7 @@
     setTrack(S.queue[n], true);
   }
 
-  /* ── 상태 반영 ── */
+  /* ── 화면 반영 ── */
   function updateNow() {
     var t = TRACKS[S.idx];
     if (!t) return;
@@ -201,6 +273,7 @@
     $("miniTitle").textContent = t.title;
     $("miniSub").textContent = "Ambit · " + t.tag;
     $("bigArt").src = t.cover;
+    $("lpLabel").style.backgroundImage = "url(" + t.cover + ")";
     $("npTitle").textContent = t.title;
     $("npSub").textContent = t.en && t.en !== t.title ? "Ambit · " + t.en : "Ambit";
     $("tCur").textContent = "0:00";
@@ -211,18 +284,16 @@
     $("infoBpm").textContent = t.bpm ? t.bpm + " BPM" : "—";
     $("infoDur").textContent = fmt(t.dur);
     $("infoDate").textContent = t.date ? t.date.replace(/-/g, ".") : "—";
-    $("sheetPhoto").style.backgroundImage = "url(" + t.cover + ")";
-    var gl = $("sheetGlow");
-    gl.style.background = "radial-gradient(closest-side," + (GLOW[t.genre] || GLOW.hiphop) + ",rgba(0,0,0,0) 70%)";
+    $("sheetBg").style.backgroundImage = "url(" + t.cover + ")";
     // 유튜브 링크(파일에 그대로 적힌 <a>) 한 곡만 보이게
     [].forEach.call($("ytList").querySelectorAll("[data-i]"), function (el) {
       el.classList.toggle("on", +el.dataset.i === S.idx);
     });
     syncLike();
     renderLyrics(t);
-    [].forEach.call(listEl.children, function (r) {
-      r.classList.toggle("playing", +r.dataset.i === S.idx);
-    });
+    for (var i = 0; i < rowEls.length; i++) {
+      if (rowEls[i]) rowEls[i].classList.toggle("playing", i === S.idx);
+    }
     syncPlayBtns();
     syncSeek(0);
   }
@@ -237,9 +308,8 @@
 
   function syncLike() {
     var t = TRACKS[S.idx]; if (!t) return;
-    $("sheetLike").style.color = S.liked[t.id] ? "var(--accent)" : "";
-    var p = $("sheetLike").querySelector("path");
-    if (p) p.setAttribute("fill", S.liked[t.id] ? "currentColor" : "none");
+    $("sheetLike").classList.toggle("on", !!S.liked[t.id]);
+    $("sheetLike").querySelector("path").setAttribute("fill", S.liked[t.id] ? "currentColor" : "none");
   }
 
   function toggleLike(id) {
@@ -251,8 +321,8 @@
     [].forEach.call(listEl.querySelectorAll('[data-like="' + id + '"]'), function (b) {
       b.classList.toggle("on", v);
     });
-    syncLike(); syncChipCounts(); syncHeroLikes();
-    if (S.chip === "like" && !v) renderList();
+    syncLike(); syncHeroLikes();
+    if (S.chip === "like" && !v) applyFilter(); else syncChipCounts();
   }
 
   $("sheetLike").addEventListener("click", function () {
@@ -282,7 +352,7 @@
     var box = $("lyrBox"), html = "";
     S.lyrIdx = -1;
     if (!t.lyrics || !t.lyrics.length) {
-      box.innerHTML = '<p class="none">이 곡은 가사가 정리되어 있지 않아요. <br>곡 정보 탭에서 곡 소개를 볼 수 있어요.</p>';
+      box.innerHTML = '<p class="none"><b>가사가 아직 없어요</b>이 곡은 가사가 정리되어 있지 않아요. 곡 정보 탭에서 곡 소개를 볼 수 있어요.</p>';
       return;
     }
     t.lyrics.forEach(function (l) {
@@ -308,7 +378,7 @@
       kids[i].classList.toggle("on", i === cur);
       kids[i].classList.toggle("next", i === cur + 1);
     }
-    if (cur >= 0 && Date.now() - S.lyrUser > 4000 && kids[cur]) {
+    if (cur >= 0 && Date.now() - S.lyrUser > 3500 && kids[cur]) {
       kids[cur].scrollIntoView({ block: "center", behavior: "smooth" });
     }
   }
@@ -321,7 +391,7 @@
     sheet.classList.add("open");
     sheet.setAttribute("aria-hidden", "false");
     document.body.style.overflow = "hidden";
-    showView(S.view === "player" ? "player" : S.view);
+    showView(S.view || "player");
   }
   function closeSheet() {
     sheet.classList.remove("open");
@@ -346,6 +416,7 @@
   $("tabPlayer").addEventListener("click", function () { showView("player"); });
   $("tabLyrics").addEventListener("click", function () { showView("lyrics"); });
   $("tabInfo").addEventListener("click", function () { showView("info"); });
+  $("npYt").addEventListener("click", function () { showView("info"); });
 
   $("miniOpen").addEventListener("click", function (e) {
     if (e.target.closest("button")) return;
@@ -380,8 +451,9 @@
   $("shuffleAll").addEventListener("click", function () { playAll(true); });
 
   function syncShuffleBtn() {
-    $("btnShuffle").classList.toggle("off", !S.shuffle);
-    $("btnShuffle").style.color = S.shuffle ? "var(--accent)" : "";
+    var b = $("btnShuffle");
+    b.classList.toggle("off", !S.shuffle);
+    b.classList.toggle("act", S.shuffle);
   }
   $("btnShuffle").addEventListener("click", function () {
     S.shuffle = !S.shuffle;
@@ -394,8 +466,10 @@
   });
   $("btnRepeat").addEventListener("click", function () {
     S.repeat = (S.repeat + 1) % 3;
-    $("btnRepeat").classList.toggle("rep1", S.repeat === 2);
-    $("btnRepeat").style.color = S.repeat ? "var(--accent)" : "";
+    var b = $("btnRepeat");
+    b.classList.toggle("rep1", S.repeat === 2);
+    b.classList.toggle("act", S.repeat > 0);
+    b.classList.toggle("off", S.repeat === 0);
   });
   syncShuffleBtn();
 
@@ -406,7 +480,7 @@
     try { sessionStorage.setItem("ambit_time", String(audio.currentTime || 0)); } catch (e) {}
   });
   audio.addEventListener("timeupdate", function () {
-    var d = audio.duration || TRACKS[S.idx] && TRACKS[S.idx].dur || 0;
+    var d = audio.duration || (TRACKS[S.idx] && TRACKS[S.idx].dur) || 0;
     var r = d ? audio.currentTime / d : 0;
     syncSeek(Math.min(1, r));
     $("miniBar").style.width = (Math.min(1, r) * 100) + "%";
@@ -427,10 +501,10 @@
     S.q = e.target.value;
     $("qClear").classList.toggle("show", !!S.q);
     clearTimeout(timer);
-    timer = setTimeout(renderList, 90);
+    timer = setTimeout(applyFilter, 90);
   });
   $("qClear").addEventListener("click", function () {
-    S.q = ""; $("q").value = ""; $("qClear").classList.remove("show"); renderList();
+    S.q = ""; $("q").value = ""; $("qClear").classList.remove("show"); applyFilter();
   });
 
   /* ── 세션 복원(기기별 상태) ── */
@@ -452,5 +526,6 @@
     if (e.key === "Escape" && sheet.classList.contains("open")) closeSheet();
   });
 
-  renderList();
+  buildRows();
+  applyFilter();
 })();
