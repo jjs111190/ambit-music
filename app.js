@@ -391,12 +391,14 @@
     sheet.classList.add("open");
     sheet.setAttribute("aria-hidden", "false");
     document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
     showView(S.view || "player");
   }
   function closeSheet() {
     sheet.classList.remove("open");
     sheet.setAttribute("aria-hidden", "true");
     document.body.style.overflow = "";
+    document.documentElement.style.overflow = "";
   }
   function showView(v) {
     S.view = v;
