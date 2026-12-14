@@ -405,6 +405,7 @@
     $("viewArt").hidden = v !== "player";
     $("viewLyrics").hidden = v !== "lyrics";
     $("viewInfo").hidden = v !== "info";
+    sheet.classList.toggle("lyrics", v === "lyrics");
     [].forEach.call(document.querySelectorAll(".tab"), function (b) {
       b.classList.toggle("on", b.dataset.view === v);
     });
